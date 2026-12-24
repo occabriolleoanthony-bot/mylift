@@ -28,6 +28,7 @@ dialog{width:min(320px,90vw);border:2px solid #dc2626;border-radius:16px;padding
 .seg{border:0;background:none;padding:0;gap:6px}.seg button{border-radius:30px;background:var(--card)}
 .c.x{display:flex;align-items:center;gap:6px;padding:10px}.x .ck{appearance:none;width:26px;height:26px;margin:0 4px 0 0;flex:none;border:2px solid var(--dim);border-radius:50%}.x .ck:checked{background:var(--ok);border-color:var(--ok)}.x .ck:checked::after{content:'✓';display:block;color:#fff;text-align:center;font:700 15px/22px system-ui}
 .nm{flex:1;min-width:0;line-height:1.25}.nm b{display:block;font-size:14px}.nm small{font-size:11px}.x label{flex:none;width:44px;text-align:center;font-size:11px;color:var(--dim)}.x label input{display:block;width:100%;text-align:center;font:600 16px system-ui,sans-serif;border:0;border-radius:8px;padding:4px 0;background:var(--bg);color:var(--ink);appearance:textfield;-moz-appearance:textfield}.x input::-webkit-inner-spin-button{display:none}.x>button{min-height:40px;width:42px;padding:0;flex:none}
+.t [data-a=minus]{margin-top:16px;min-height:40px;background:none;border:1px solid var(--line);color:var(--dim)}
 </style></head><body><header id="h"></header><main id="m"></main><nav></nav><dialog id="warn"><form method="dialog"><h2>⚠️ Warning</h2><p></p><button value="no" autofocus>Cancel</button><button value="yes" class="red">Yes, delete</button></form></dialog>
 <script>
 const $=q=>document.querySelector(q),m=$('#m'),KEY='mylifts3';
@@ -74,8 +75,8 @@ m.onchange=async e=>{if(e.target.id!=='imp'||!e.target.files[0])return;
  try{const n=JSON.parse(await e.target.files[0].text());if(!['Push','Pull','Legs'].every(d=>Array.isArray(n[d])))throw 0;n.log=n.log||{};n.tlog=Array.isArray(n.tlog)?n.tlog:[];n.types=Array.isArray(n.types)?n.types:['Push','Pull','Legs'];if(!n.types.every(d=>Array.isArray(n[d])))throw 0;
   if(confirm('Replace your current list with this backup?')){D=n;D.tally=D.tally||{};part='Push';save()}}catch(err){alert('That file is not a backup from this list app.')}draw()};
 m.onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
- if(['del','deltype','clear','delrec'].includes(a)&&!t.ok){const w=$('#warn'),name=a==='del'?find(e).n:a==='deltype'?part+' and all its workouts':a==='clear'?'all '+part+' tally lines':'this history record';
-  w.querySelector('p').textContent='Delete '+name+'? You cannot undo this.';w.returnValue='';w.onclose=()=>{if(w.returnValue==='yes'){t.ok=1;t.click()}};w.showModal();return}
+ if(['del','deltype','clear','delrec','minus'].includes(a)&&!t.ok){if(a==='minus'&&!D.tally[find(e).id])return;const w=$('#warn'),name=a==='del'?find(e).n:a==='deltype'?part+' and all its workouts':a==='clear'?'all '+part+' tally lines':'this history record';
+  w.querySelector('p').textContent=a==='minus'?'Remove 1 line from '+find(e).n+'?':'Delete '+name+'? You cannot undo this.';w.querySelector('.red').textContent=a==='minus'?'Yes, remove 1 line':'Yes, delete';w.returnValue='';w.onclose=()=>{if(w.returnValue==='yes'){t.ok=1;t.click()}};w.showModal();return}
  if(a==='edit')edit=!edit;
  if(a==='done'){const x=find(e);x.done=t.checked?today():'';if(t.checked)keep(x);else if(D.log[today()])delete D.log[today()][x.id]}
  if(a==='part'){part=t.dataset.p;open=''}
