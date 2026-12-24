@@ -1,26 +1,33 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Lifts</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d4ed8">
+<title>My Lifts</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4f46e5">
 <style>
-:root{color-scheme:light dark;--bg:#eef1f6;--card:#fff;--ink:#14213d;--dim:#5b6478;--line:#cfd6e4}
-@media(prefers-color-scheme:dark){:root{--bg:#10182b;--card:#1a2440;--ink:#eef1f6;--dim:#a8b1c7;--line:#34406a}}
-*{box-sizing:border-box}body{margin:0 auto;max-width:480px;padding:14px;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
-nav{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0}nav button{flex:1;font-size:18px}
-button,.btn{font:600 15px system-ui,sans-serif;padding:12px;border:0;border-radius:10px;background:var(--line);color:var(--ink);text-align:center}
-.on,.p{background:#1d4ed8;color:#fff}
-.c{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px}
-.top,.r{display:flex;gap:8px;align-items:center}.top b{flex:1;font-size:18px}.top input{width:24px;height:24px}
-.done{opacity:.55}label{flex:1;min-width:0;font-size:13px;color:var(--dim)}
-input{font:inherit}.r input,.add{width:100%;font-size:20px;padding:9px;border:2px solid var(--line);border-radius:9px;background:transparent;color:var(--ink)}
-small{color:var(--dim)}.w{display:block;width:100%;margin:8px 0}
-</style></head><body>
-<nav></nav><main id="m"></main>
+:root{color-scheme:light dark;--bg:#f3f4f8;--card:#fff;--ink:#111827;--dim:#6b7280;--line:#e5e7eb;--soft:#eef2ff;--acc:#4f46e5;--ok:#16a34a}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0f19;--card:#161c2c;--ink:#f3f4f6;--dim:#9ca3af;--line:#2a3246;--soft:#222a42;--acc:#6366f1;--ok:#22c55e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;max-width:480px;padding:0 16px calc(96px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+header{padding:22px 0 14px}h1{margin:0;font-size:28px;letter-spacing:-.5px}header small{font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:9px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav button{flex:1;background:none;color:var(--dim);padding:10px 0;font-size:12px;border-radius:0}nav svg{display:block;margin:0 auto 3px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav .on{color:var(--acc)}
+button,.btn{font:600 15px system-ui,sans-serif;min-height:44px;padding:11px 14px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);text-align:center;cursor:pointer}
+.c,.t{background:var(--card);border:1px solid var(--line);border-radius:16px}.c{padding:14px;margin-bottom:10px}
+.top{display:flex;gap:12px;align-items:center}.top input{width:28px;height:28px;margin:0;accent-color:var(--ok);flex:none}
+.name{flex:1;min-width:0;text-align:left;background:none;padding:0}.name b{display:block;font-size:17px}.name small{font-weight:400;font-size:14px}
+.done{border-color:var(--ok)}small{color:var(--dim)}
+.r{display:flex;gap:8px;align-items:center;margin:10px 0}.r span{width:48px;color:var(--dim);font-size:14px}.r button{width:52px;font-size:22px}.r input{flex:1;min-width:0;text-align:center}
+.r input,.add{font:600 20px system-ui,sans-serif;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}.add{width:100%;font-weight:400;font-size:17px}
+.p,.seg .on{background:var(--acc);color:#fff}.w{display:block;width:100%;margin-top:10px}
+.seg{margin-bottom:12px;overflow-x:auto;display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}.seg button{flex:1 0 auto;background:none}.seg .on{background:var(--acc)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.t{display:flex;flex-direction:column;padding:8px;text-align:center}
+.t .hit{flex:1;min-height:130px;background:none;padding:4px}.t .num{display:block;font-size:30px}.t .lines{display:block;min-height:40px}.t .lines svg{width:40px;height:34px;stroke:var(--acc);stroke-width:3;stroke-linecap:round;margin:2px}
+</style></head><body><header id="h"></header><main id="m"></main><nav></nav>
 <script>
 const $=q=>document.querySelector(q),m=$('#m'),KEY='mylifts3';
 const item=(n,k='',r='',s='')=>({id:Date.now()+Math.random(),n,k,r,s,prev:'',done:''});
 const list=t=>t.split(',').map(n=>item(n));
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){}};
-let D=load(KEY),day='Push';
+let D=load(KEY),day='Workout';
 if(!D){D={Push:list('Push-up,Decline push-up,DB shoulder press,DB lateral raise,Rear delt fly,Triceps pushdown,DB triceps extension'),
  Pull:list('Pull-up / Chin-up,Bent-over DB row,Lat pulldown,DB shrug,DB Y-raise,DB curl,Incline DB curl,Hammer curl,Forearm curl,Reverse forearm curl'),
  Legs:list('DB squat,DB Romanian deadlift,Reverse lunge,Standing calf raise,Crunch,Reverse crunch,Side bend')};
@@ -29,29 +36,50 @@ if(!D){D={Push:list('Push-up,Decline push-up,DB shoulder press,DB lateral raise,
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('Could not save. Check your phone storage.')}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const today=()=>new Date().toLocaleDateString('en-CA');
-const field=(x,f,t)=>`<label>${t}<input type="number" min="0" inputmode="decimal" data-f="${f}" value="${esc(x[f])}"></label>`;
+let open='',part='Push';
+D.tally=D.tally||{};D.tlog=D.tlog||[];D.types=D.types||['Push','Pull','Legs'];
+const when=t=>new Date(t).toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+const types=()=>'<div class="seg">'+D.types.map(d=>`<button data-a="part" data-p="${esc(d)}" class="${d===part?'on':''}">${esc(d)}</button>`).join('')+'<button data-a="type">+ Type</button></div>';
+const dropType=()=>['Push','Pull','Legs'].includes(part)?'':`<button class="w" data-a="deltype">Delete ${esc(part)} type</button>`;
+const marks=n=>Array.from({length:Math.ceil(n/5)},(_,g)=>{const c=Math.min(5,n-g*5);return '<svg viewBox="0 0 44 36">'+[8,17,26,35].slice(0,c).map(x=>`<line x1="${x}" y1="3" x2="${x-2}" y2="33"/>`).join('')+(c===5?'<line x1="1" y1="24" x2="43" y2="11"/>':'')+'</svg>'}).join('');
+D.log=D.log||{};
+const field=(x,f,t)=>`<div class="r"><span>${t}</span><button data-a="step" data-f="${f}" data-n="-1">−</button><input type="number" min="0" inputmode="decimal" aria-label="${t}" data-f="${f}" value="${esc(x[f])}"><button data-a="step" data-f="${f}" data-n="1">+</button></div>`;
+const sum=x=>[x.k!==''&&x.k+' kg',x.r!==''&&x.r+' reps',x.s!==''&&x.s+' sets'].filter(Boolean).join(', ');
+const keep=x=>{if(x.done===today())(D.log[x.done]=D.log[x.done]||{})[x.id]={n:x.n,k:x.k,r:x.r,s:x.s,d:part}};
+function setVal(x,f,v){if(f==='k'&&x.kd!==today()&&x.k!==''&&String(x.k)!==v){x.prev=x.k;x.kd=today()}x[f]=v;keep(x);save()}
+const ICON={Workout:'M12 19V5M5 12l7-7 7 7',Tally:'M5 4v16M10 4v16M15 4v16M2 17L19 7',History:'M12 7v5l3 2M3 12a9 9 0 109-9 9 9 0 00-7 3M4 3v4h4',More:'M5 12h.01M12 12h.01M19 12h.01'};
 function draw(){
- $('nav').innerHTML=['Push','Pull','Legs'].map(d=>`<button data-day="${d}" class="${d===day?'on':''}">${d}</button>`).join('');
- m.innerHTML=D[day].map(x=>`<div class="c ${x.done===today()?'done':''}" data-id="${esc(x.id)}"><div class="top"><input type="checkbox" data-a="done" aria-label="Done today" ${x.done===today()?'checked':''}><b>${esc(x.n)}</b><button data-a="up" aria-label="Move up">↑</button><button data-a="del">✕</button></div>
- <div class="r">${field(x,'k','Kg')}${field(x,'r','Reps (optional)')}${field(x,'s','Sets (optional)')}</div>${x.prev!==''?`<small>Before: ${esc(x.prev)} kg</small>`:''}</div>`).join('')+
- `<div class="c"><input class="add" id="new" placeholder="New workout name"><button class="w p" data-a="add">Add to ${day}</button></div>
- <button class="w" data-a="reset">Start new session (clear checks)</button>
- <div class="c"><b>Backup</b><br><small>Save often and copy the file to Google Drive.</small><button class="w" data-a="exp">Save backup</button><label class="btn w">Restore backup<input id="imp" type="file" accept=".json,application/json" hidden></label></div>`}
-$('nav').onclick=e=>{if(e.target.dataset.day){day=e.target.dataset.day;draw()}};
-const find=e=>D[day].find(x=>String(x.id)===e.target.closest('[data-id]').dataset.id);
-let before;
-m.addEventListener('focusin',e=>{if(e.target.dataset.f==='k')before=find(e).k});
-m.oninput=e=>{const f=e.target.dataset.f;if(f){find(e)[f]=e.target.value;save()}};
-m.onchange=async e=>{if(e.target.dataset.f==='k'){const x=find(e);if(before!==''&&before!==x.k){x.prev=before;save()}before=x.k;return}
- if(e.target.id!=='imp'||!e.target.files[0])return;
- try{const n=JSON.parse(await e.target.files[0].text());if(!['Push','Pull','Legs'].every(d=>Array.isArray(n[d])))throw 0;
-  if(confirm('Replace your current list with this backup?')){D=n;save()}}catch(err){alert('That file is not a backup from this list app.')}draw()};
-m.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
- if(a==='done'){find(e).done=e.target.checked?today():''}
- if(a==='up'){const i=D[day].indexOf(find(e));if(i>0)D[day].splice(i-1,0,...D[day].splice(i,1))}
- if(a==='del'){const x=find(e);if(!confirm('Delete '+x.n+'?'))return;D[day]=D[day].filter(y=>y!==x)}
- if(a==='add'){const n=$('#new').value.trim();if(!n)return;D[day].push(item(n))}
- if(a==='reset')D[day].forEach(x=>x.done='');
+ $('nav').innerHTML=Object.keys(ICON).map(d=>`<button data-day="${d}" class="${d===day?'on':''}"><svg viewBox="0 0 24 24"><path d="${ICON[d]}"/></svg>${d==='More'?'Backup':d}</button>`).join('');
+ const L=day==='Workout'?D[part]:null,done=L?L.filter(x=>x.done===today()).length:0;
+ $('#h').innerHTML=`<h1>${L?esc(part)+(day==='Tally'?' tally':' day'):day==='More'?'Backup':day}</h1><small>${L?done+' of '+L.length+' done today':new Date().toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</small>`+(L?`<div class="bar"><i style="width:${L.length?done*100/L.length:0}%"></i></div>`:'');
+ if(day==='Tally'){m.innerHTML=types()+'<div class="g">'+D[part].map(x=>{const n=D.tally[x.id]||0;return `<div class="t" data-id="${esc(x.id)}"><button class="hit" data-a="plus"><b class="num">${n}</b><span class="lines">${marks(n)}</span>${esc(x.n)}</button><button data-a="minus">Undo</button></div>`}).join('')+`</div><button class="w" data-a="save">✓ Save as done</button><input class="add w" id="new" placeholder="New workout name"><button class="w" data-a="add">+ Add workout</button><button class="w" data-a="clear">Clear lines</button>`+dropType();return}
+ if(day==='History'){const all=[...Object.keys(D.log).filter(k=>Object.keys(D.log[k]).length).map(k=>({t:+new Date(k+'T00:00'),h:`<div class="c"><b>${when(k+'T00:00')}</b>${Object.values(D.log[k]).map(x=>`<div>${esc(x.n)}<br><small>${esc(sum(x))}</small></div>`).join('')}</div>`})),
+ ...D.tlog.map(r=>({t:+r.t,h:`<div class="c done" data-t="${+r.t}"><b>${when(+r.t)}</b><br><small>Tally: ${esc(r.part)}</small>${r.items.map(x=>`<div>${esc(x.n)}: <b>${+x.c}</b></div>`).join('')}<button class="w" data-a="delrec">Delete</button></div>`}))];
+ m.innerHTML=all.sort((a,b)=>b.t-a.t).map(x=>x.h).join('')||'<div class="c">No history yet.</div>';return}
+ if(day==='More'){m.innerHTML='<div class="c"><b>Keep your progress safe</b><br><small>Save a backup often and copy it to Google Drive.</small><button class="w p" data-a="exp">Save backup</button><label class="btn w">Restore backup<input id="imp" type="file" accept=".json,application/json" hidden></label></div>';return}
+ m.innerHTML=types()+L.map(x=>{const o=String(x.id)===open;return `<div class="c ${x.done===today()?'done':''}" data-id="${esc(x.id)}"><div class="top"><input type="checkbox" data-a="done" aria-label="Done today" ${x.done===today()?'checked':''}><button class="name" data-a="open"><b>${esc(x.n)}</b><small>${esc(sum(x))||'Tap to add kg'}</small></button><small>${o?'▲':'▼'}</small></div>${o?field(x,'k','Kg')+field(x,'r','Reps')+field(x,'s','Sets')+`${x.prev!==''?`<small>Before: ${esc(x.prev)} kg</small><br>`:''}<button data-a="up">↑ Move up</button> <button data-a="del">Delete</button>`:''}</div>`}).join('')+
+ `<div class="c"><input class="add" id="new" placeholder="New workout name"><button class="w p" data-a="add">+ Add workout</button></div><button class="w" data-a="reset">Start new session</button>`+dropType()}
+$('nav').onclick=e=>{const b=e.target.closest('[data-day]');if(b){day=b.dataset.day;open='';draw();scrollTo(0,0)}};
+const find=e=>D[part].find(x=>String(x.id)===e.target.closest('[data-id]').dataset.id);
+m.oninput=e=>{const f=e.target.dataset.f;if(f)setVal(find(e),f,e.target.value)};
+m.onchange=async e=>{if(e.target.id!=='imp'||!e.target.files[0])return;
+ try{const n=JSON.parse(await e.target.files[0].text());if(!['Push','Pull','Legs'].every(d=>Array.isArray(n[d])))throw 0;n.log=n.log||{};n.tlog=Array.isArray(n.tlog)?n.tlog:[];n.types=Array.isArray(n.types)?n.types:['Push','Pull','Legs'];if(!n.types.every(d=>Array.isArray(n[d])))throw 0;
+  if(confirm('Replace your current list with this backup?')){D=n;D.tally=D.tally||{};part='Push';save()}}catch(err){alert('That file is not a backup from this list app.')}draw()};
+m.onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+ if(a==='done'){const x=find(e);x.done=t.checked?today():'';if(t.checked)keep(x);else if(D.log[today()])delete D.log[today()][x.id]}
+ if(a==='part'){part=t.dataset.p;open=''}
+ if(a==='type'){const n=(prompt('Name of new workout type (example: Abs)')||'').trim().slice(0,20);if(!n)return;if(D[n]!==undefined||D.types.some(d=>d.toLowerCase()===n.toLowerCase()))return alert('Please use a different name.');D.types.push(n);D[n]=[];part=n}
+ if(a==='deltype'){if(!confirm('Delete '+part+' and its workouts? History stays.'))return;D[part].forEach(x=>delete D.tally[x.id]);delete D[part];D.types=D.types.filter(d=>d!==part);part='Push'}
+ if(a==='save'){const items=D[part].filter(x=>D.tally[x.id]>0).map(x=>({n:x.n,c:D.tally[x.id]}));if(!items.length)return alert('Add at least one line first.');D.tlog.push({t:Date.now(),part,items});D[part].forEach(x=>delete D.tally[x.id]);alert('Saved to History.')}
+ if(a==='delrec'){const at=+t.closest('[data-t]').dataset.t;if(!confirm('Delete this record?'))return;D.tlog=D.tlog.filter(r=>+r.t!==at)}
+ if(a==='plus'||a==='minus'){const id=find(e).id;D.tally[id]=Math.max(0,(D.tally[id]||0)+(a==='plus'?1:-1));if(navigator.vibrate)navigator.vibrate(30)}
+ if(a==='clear'){if(!confirm('Clear all '+part+' lines?'))return;D[part].forEach(x=>delete D.tally[x.id])}
+ if(a==='open'){const id=String(find(e).id);open=open===id?'':id}
+ if(a==='step'){const x=find(e),f=t.dataset.f;setVal(x,f,String(Math.max(0,(+x[f]||0)+t.dataset.n*(f==='k'?2.5:1))))}
+ if(a==='up'){const i=D[part].indexOf(find(e));if(i>0)D[part].splice(i-1,0,...D[part].splice(i,1))}
+ if(a==='del'){const x=find(e);if(!confirm('Delete '+x.n+'?'))return;D[part]=D[part].filter(y=>y!==x)}
+ if(a==='add'){const n=$('#new').value.trim();if(!n)return;D[part].push(item(n))}
+ if(a==='reset')D[part].forEach(x=>x.done='');
  if(a==='exp'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));l.download='mylifts-backup-'+today()+'.json';l.click();return}
  save();draw()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
