@@ -21,7 +21,9 @@ button,.btn{font:600 15px system-ui,sans-serif;min-height:44px;padding:11px 14px
 .seg{margin-bottom:12px;overflow-x:auto;display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}.seg button{flex:1 0 auto;background:none}.seg .on{background:var(--acc)}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.t{display:flex;flex-direction:column;padding:8px;text-align:center}
 .t .hit{flex:1;min-height:130px;background:none;padding:4px}.t .num{display:block;font-size:30px}.t .lines{display:block;min-height:40px}.t .lines svg{width:40px;height:34px;stroke:var(--acc);stroke-width:3;stroke-linecap:round;margin:2px}
-</style></head><body><header id="h"></header><main id="m"></main><nav></nav>
+.x{padding:9px 10px;margin-bottom:7px;border-radius:12px}.x .top{gap:8px}.x .top b{flex:1;min-width:0;font-size:15px}.x .top input{width:22px;height:22px}.x .top button{min-height:32px;width:32px;padding:0;background:none;color:var(--dim)}.f{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.f label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--dim)}.f input{width:100%;min-width:0;text-align:center;font:600 16px system-ui,sans-serif;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.x>small{font-size:12px}
+dialog{width:min(320px,90vw);border:2px solid #dc2626;border-radius:16px;padding:18px;background:var(--card);color:var(--ink);text-align:center}dialog::backdrop{background:rgba(0,0,0,.6)}dialog h2{margin:0;color:#dc2626}dialog button{display:block;width:100%;margin-top:10px}dialog .red{background:#dc2626;color:#fff;margin-top:22px}
+</style></head><body><header id="h"></header><main id="m"></main><nav></nav><dialog id="warn"><form method="dialog"><h2>⚠️ Warning</h2><p></p><button value="no" autofocus>Cancel</button><button value="yes" class="red">Yes, delete</button></form></dialog>
 <script>
 const $=q=>document.querySelector(q),m=$('#m'),KEY='mylifts3';
 const item=(n,k='',r='',s='')=>({id:Date.now()+Math.random(),n,k,r,s,prev:'',done:''});
@@ -36,7 +38,7 @@ if(!D){D={Push:list('Push-up,Decline push-up,DB shoulder press,DB lateral raise,
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('Could not save. Check your phone storage.')}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const today=()=>new Date().toLocaleDateString('en-CA');
-let open='',part='Push';
+let edit=false,open='',part='Push';
 D.tally=D.tally||{};D.tlog=D.tlog||[];D.types=D.types||['Push','Pull','Legs'];
 const when=t=>new Date(t).toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
 const types=()=>'<div class="seg">'+D.types.map(d=>`<button data-a="part" data-p="${esc(d)}" class="${d===part?'on':''}">${esc(d)}</button>`).join('')+'<button data-a="type">+ Type</button></div>';
@@ -47,7 +49,7 @@ const field=(x,f,t)=>`<div class="r"><span>${t}</span><button data-a="step" data
 const sum=x=>[x.k!==''&&x.k+' kg',x.r!==''&&x.r+' reps',x.s!==''&&x.s+' sets'].filter(Boolean).join(', ');
 const keep=x=>{if(x.done===today())(D.log[x.done]=D.log[x.done]||{})[x.id]={n:x.n,k:x.k,r:x.r,s:x.s,d:part}};
 function setVal(x,f,v){if(f==='k'&&x.kd!==today()&&x.k!==''&&String(x.k)!==v){x.prev=x.k;x.kd=today()}x[f]=v;keep(x);save()}
-const ICON={Workout:'M12 19V5M5 12l7-7 7 7',Tally:'M5 4v16M10 4v16M15 4v16M2 17L19 7',History:'M12 7v5l3 2M3 12a9 9 0 109-9 9 9 0 00-7 3M4 3v4h4',More:'M5 12h.01M12 12h.01M19 12h.01'};
+const ICON={Workout:'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12',Tally:'M5 4v16M10 4v16M15 4v16M2 17L19 7',History:'M12 7v5l3 2M3 12a9 9 0 109-9 9 9 0 00-7 3M4 3v4h4',More:'M5 12h.01M12 12h.01M19 12h.01'};
 function draw(){
  $('nav').innerHTML=Object.keys(ICON).map(d=>`<button data-day="${d}" class="${d===day?'on':''}"><svg viewBox="0 0 24 24"><path d="${ICON[d]}"/></svg>${d==='More'?'Backup':d}</button>`).join('');
  const L=day==='Workout'?D[part]:null,done=L?L.filter(x=>x.done===today()).length:0;
@@ -56,31 +58,34 @@ function draw(){
  if(day==='History'){const all=[...Object.keys(D.log).filter(k=>Object.keys(D.log[k]).length).map(k=>({t:+new Date(k+'T00:00'),h:`<div class="c"><b>${when(k+'T00:00')}</b>${Object.values(D.log[k]).map(x=>`<div>${esc(x.n)}<br><small>${esc(sum(x))}</small></div>`).join('')}</div>`})),
  ...D.tlog.map(r=>({t:+r.t,h:`<div class="c done" data-t="${+r.t}"><b>${when(+r.t)}</b><br><small>Tally: ${esc(r.part)}</small>${r.items.map(x=>`<div>${esc(x.n)}: <b>${+x.c}</b></div>`).join('')}<button class="w" data-a="delrec">Delete</button></div>`}))];
  m.innerHTML=all.sort((a,b)=>b.t-a.t).map(x=>x.h).join('')||'<div class="c">No history yet.</div>';return}
- if(day==='More'){m.innerHTML='<div class="c"><b>Keep your progress safe</b><br><small>Save a backup often and copy it to Google Drive.</small><button class="w p" data-a="exp">Save backup</button><label class="btn w">Restore backup<input id="imp" type="file" accept=".json,application/json" hidden></label></div>';return}
- m.innerHTML=types()+L.map(x=>{const o=String(x.id)===open;return `<div class="c ${x.done===today()?'done':''}" data-id="${esc(x.id)}"><div class="top"><input type="checkbox" data-a="done" aria-label="Done today" ${x.done===today()?'checked':''}><button class="name" data-a="open"><b>${esc(x.n)}</b><small>${esc(sum(x))||'Tap to add kg'}</small></button><small>${o?'▲':'▼'}</small></div>${o?field(x,'k','Kg')+field(x,'r','Reps')+field(x,'s','Sets')+`${x.prev!==''?`<small>Before: ${esc(x.prev)} kg</small><br>`:''}<button data-a="up">↑ Move up</button> <button data-a="del">Delete</button>`:''}</div>`}).join('')+
- `<div class="c"><input class="add" id="new" placeholder="New workout name"><button class="w p" data-a="add">+ Add workout</button></div><button class="w" data-a="reset">Start new session</button>`+dropType()}
-$('nav').onclick=e=>{const b=e.target.closest('[data-day]');if(b){day=b.dataset.day;open='';draw();scrollTo(0,0)}};
+ if(day==='More'){m.innerHTML='<div class="c"><b>Keep your progress safe</b><br><small>Save a backup often and copy it to Google Drive.<br><b>Last backup: '+(D.backup?when(+D.backup):'never')+'</b></small><button class="w p" data-a="exp">Save backup</button><label class="btn w">Restore backup<input id="imp" type="file" accept=".json,application/json" hidden></label></div>';return}
+ m.innerHTML=types()+L.map(x=>`<div class="c x ${x.done===today()?'done':''}" data-id="${esc(x.id)}"><div class="top"><input type="checkbox" data-a="done" aria-label="Done today" ${x.done===today()?'checked':''}><b>${esc(x.n)}</b>${edit?'<button data-a="up" aria-label="Move up">↑</button><button data-a="del" aria-label="Delete">🗑</button>':''}</div><div class="f">${[['k','Kg'],['r','Reps'],['s','Sets']].map(([f,t])=>`<label>${t}<input type="number" min="0" inputmode="decimal" data-f="${f}" value="${esc(x[f])}" placeholder="–"></label>`).join('')}</div>${x.prev!==''?`<small>Before: ${esc(x.prev)} kg</small>`:''}</div>`).join('')+
+ `<div class="c"><input class="add" id="new" placeholder="New workout name"><button class="w p" data-a="add">+ Add workout</button></div><button class="w" data-a="reset">Start new session</button>`+`<button class="w" data-a="edit">${edit?'✓ Done editing':'Edit list (move or delete)'}</button>`+dropType()}
+$('nav').onclick=e=>{const b=e.target.closest('[data-day]');if(b){day=b.dataset.day;edit=false;open='';draw();scrollTo(0,0)}};
 const find=e=>D[part].find(x=>String(x.id)===e.target.closest('[data-id]').dataset.id);
 m.oninput=e=>{const f=e.target.dataset.f;if(f)setVal(find(e),f,e.target.value)};
 m.onchange=async e=>{if(e.target.id!=='imp'||!e.target.files[0])return;
  try{const n=JSON.parse(await e.target.files[0].text());if(!['Push','Pull','Legs'].every(d=>Array.isArray(n[d])))throw 0;n.log=n.log||{};n.tlog=Array.isArray(n.tlog)?n.tlog:[];n.types=Array.isArray(n.types)?n.types:['Push','Pull','Legs'];if(!n.types.every(d=>Array.isArray(n[d])))throw 0;
   if(confirm('Replace your current list with this backup?')){D=n;D.tally=D.tally||{};part='Push';save()}}catch(err){alert('That file is not a backup from this list app.')}draw()};
 m.onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+ if(['del','deltype','clear','delrec'].includes(a)&&!t.ok){const w=$('#warn'),name=a==='del'?find(e).n:a==='deltype'?part+' and all its workouts':a==='clear'?'all '+part+' tally lines':'this history record';
+  w.querySelector('p').textContent='Delete '+name+'? You cannot undo this.';w.returnValue='';w.onclose=()=>{if(w.returnValue==='yes'){t.ok=1;t.click()}};w.showModal();return}
+ if(a==='edit')edit=!edit;
  if(a==='done'){const x=find(e);x.done=t.checked?today():'';if(t.checked)keep(x);else if(D.log[today()])delete D.log[today()][x.id]}
  if(a==='part'){part=t.dataset.p;open=''}
  if(a==='type'){const n=(prompt('Name of new workout type (example: Abs)')||'').trim().slice(0,20);if(!n)return;if(D[n]!==undefined||D.types.some(d=>d.toLowerCase()===n.toLowerCase()))return alert('Please use a different name.');D.types.push(n);D[n]=[];part=n}
- if(a==='deltype'){if(!confirm('Delete '+part+' and its workouts? History stays.'))return;D[part].forEach(x=>delete D.tally[x.id]);delete D[part];D.types=D.types.filter(d=>d!==part);part='Push'}
+ if(a==='deltype'){D[part].forEach(x=>delete D.tally[x.id]);delete D[part];D.types=D.types.filter(d=>d!==part);part='Push'}
  if(a==='save'){const items=D[part].filter(x=>D.tally[x.id]>0).map(x=>({n:x.n,c:D.tally[x.id]}));if(!items.length)return alert('Add at least one line first.');D.tlog.push({t:Date.now(),part,items});D[part].forEach(x=>delete D.tally[x.id]);alert('Saved to History.')}
- if(a==='delrec'){const at=+t.closest('[data-t]').dataset.t;if(!confirm('Delete this record?'))return;D.tlog=D.tlog.filter(r=>+r.t!==at)}
+ if(a==='delrec'){const at=+t.closest('[data-t]').dataset.t;D.tlog=D.tlog.filter(r=>+r.t!==at)}
  if(a==='plus'||a==='minus'){const id=find(e).id;D.tally[id]=Math.max(0,(D.tally[id]||0)+(a==='plus'?1:-1));if(navigator.vibrate)navigator.vibrate(30)}
- if(a==='clear'){if(!confirm('Clear all '+part+' lines?'))return;D[part].forEach(x=>delete D.tally[x.id])}
+ if(a==='clear'){D[part].forEach(x=>delete D.tally[x.id])}
  if(a==='open'){const id=String(find(e).id);open=open===id?'':id}
  if(a==='step'){const x=find(e),f=t.dataset.f;setVal(x,f,String(Math.max(0,(+x[f]||0)+t.dataset.n*(f==='k'?2.5:1))))}
  if(a==='up'){const i=D[part].indexOf(find(e));if(i>0)D[part].splice(i-1,0,...D[part].splice(i,1))}
- if(a==='del'){const x=find(e);if(!confirm('Delete '+x.n+'?'))return;D[part]=D[part].filter(y=>y!==x)}
- if(a==='add'){const n=$('#new').value.trim();if(!n)return;D[part].push(item(n))}
+ if(a==='del'){const x=find(e);D[part]=D[part].filter(y=>y!==x)}
+ if(a==='add'){const n=$('#new').value.trim();if(!n)return;if(D[part].some(x=>x.n.toLowerCase()===n.toLowerCase()))return alert('That workout is already in this list.');D[part].push(item(n))}
  if(a==='reset')D[part].forEach(x=>x.done='');
- if(a==='exp'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));l.download='mylifts-backup-'+today()+'.json';l.click();return}
+ if(a==='exp'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));l.download='mylifts-backup-'+today()+'.json';l.click();D.backup=Date.now();save();draw();return}
  save();draw()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
