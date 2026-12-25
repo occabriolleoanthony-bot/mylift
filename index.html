@@ -50,7 +50,7 @@ if(!D){D={Push:list('Push-up,Decline push-up,DB shoulder press,DB lateral raise,
  Legs:list('DB squat,DB Romanian deadlift,Reverse lunge,Standing calf raise,Crunch,Reverse crunch,Side bend')};
  const a=load('mylifts2'),old=a?a.w.flatMap(w=>w.ex.map(e=>({name:e.n,kg:e.s.at(-1).k,reps:e.s.at(-1).r,sets:e.s.length,t:w.t}))):load('mylifts')||[];
  [...old].sort((a,b)=>a.t-b.t).forEach(o=>{let x=Object.values(D).flat().find(x=>x.n.toLowerCase()===o.name.toLowerCase());if(!x)D.Push.push(x=item(o.name));x.k=o.kg;x.r=o.reps;x.s=o.sets});}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('Could not save. Check your phone storage.')}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));dispatchEvent(new Event('mylifts-saved'))}catch(e){alert('Could not save. Check your phone storage.')}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const today=()=>new Date().toLocaleDateString('en-CA');
 const wait={};
@@ -74,7 +74,7 @@ function draw(){
  if(day==='History'){const all=[...Object.keys(D.log).filter(k=>Object.keys(D.log[k]).length).map(k=>({t:+new Date(k+'T00:00'),h:`<div class="c"><b>${when(k+'T00:00')}</b>${Object.values(D.log[k]).map(x=>`<div>${esc(x.n)}<br><small>${esc(sum(x))}</small></div>`).join('')}</div>`})),
  ...D.tlog.map(r=>({t:+r.t,h:`<div class="c done" data-t="${+r.t}"><b>${when(+r.t)}</b><br><small>Tally: ${esc(r.part)}</small>${r.items.map(x=>`<div>${esc(x.n)}: <b>${+x.c}</b></div>`).join('')}<button class="w" data-a="delrec">Delete</button></div>`}))];
  m.innerHTML=all.sort((a,b)=>b.t-a.t).map(x=>x.h).join('')||'<div class="c">No history yet.</div>';return}
- if(day==='More'){m.innerHTML='<div class="c"><b>Keep your progress safe</b><br><small>Save a backup often and copy it to Google Drive.<br><b>Last backup: '+(D.backup?when(+D.backup):'never')+'</b></small><button class="w p" data-a="exp">Save backup</button><label class="btn w">Restore backup<input id="imp" type="file" accept=".json,application/json" hidden></label></div>';return}
+ if(day==='More'){setTimeout(()=>window.acct&&acct());m.innerHTML='<div class="c" id="acct"><b>Online account</b><br><small>Connect to the internet to sign in.</small></div><div class="c"><b>Keep your progress safe</b><br><small>Save a backup often and copy it to Google Drive.<br><b>Last backup: '+(D.backup?when(+D.backup):'never')+'</b></small><button class="w p" data-a="exp">Save backup</button><label class="btn w">Restore backup<input id="imp" type="file" accept=".json,application/json" hidden></label></div>';return}
  m.innerHTML=types()+L.map(x=>`<div class="c x ${x.done===today()?'done':''}" data-id="${esc(x.id)}"><input type="checkbox" class="ck" data-a="done" aria-label="Done today" ${x.done===today()?'checked':''}><div class="nm"><b>${esc(x.n)}</b>${x.prev!==''?`<small>Before: ${esc(x.prev)} kg</small>`:''}</div>${edit?'<button data-a="up" aria-label="Move up">↑</button><button data-a="del" aria-label="Delete">🗑</button>':[['k','kg'],['r','reps'],['s','sets']].map(([f,t])=>`<label><input type="number" min="0" inputmode="decimal" data-f="${f}" value="${esc(x[f])}" placeholder="–">${t}</label>`).join('')}</div>`).join('')+
  `<div class="c"><input class="add" id="new" placeholder="New workout name"><button class="w p" data-a="add">+ Add workout</button></div><button class="w" data-a="reset">Clear checkmarks</button>`+dropType()}
 $('#h').onclick=e=>{if(e.target.closest('[data-a=edit]')){edit=!edit;draw()}};
@@ -107,4 +107,40 @@ m.onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.datase
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 save();draw();
-</script></body></html>
+</script><dialog id="pick"><form method="dialog"><h2>Which progress?</h2><p>This phone and your online account are different. The one you don't choose will be replaced.</p><button value="cloud">Use online progress</button><button value="phone">Keep this phone's progress</button><button value="">Decide later</button></form></dialog>
+<script type="module">
+const V='https://www.gstatic.com/firebasejs/13.4.0/';
+const config={apiKey:"AIzaSyDgv8tZR7rEv7F-EipbLBXuzRtaIpsaxc0",authDomain:"mylifts-76f6f.firebaseapp.com",projectId:"mylifts-76f6f",appId:"1:210024091501:web:7e544429f93a89e2bad464"};
+let user=null,A,F,auth,db,status='',busy=false,timer;
+const load=()=>{try{return JSON.parse(localStorage.getItem('mylifts-sync'))||{}}catch(e){return{}}};
+window.acct=()=>{const box=document.getElementById('acct');if(!box||!auth)return;
+ box.innerHTML='<b>Online account</b><br><small></small><button class="w p"></button>';
+ box.querySelector('small').textContent=user?user.email+'. '+status:'Sign in to save your progress online. '+status;
+ const b=box.querySelector('button');b.textContent=user?'Sign out':'Sign in with Google';
+ b.onclick=()=>user?A.signOut(auth):A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>{status='Sign-in failed ('+e.code+')';acct()})};
+const say=t=>{status=t;acct()};
+const ask=()=>new Promise(r=>{const d=document.getElementById('pick');d.returnValue='';d.onclose=()=>r(d.returnValue);d.showModal()});
+async function sync(){
+ if(!user||busy)return;busy=true;
+ try{const ref=F.doc(db,'users',user.uid),snap=await F.getDoc(ref),cloud=snap.exists()?snap.data().data:null;
+  const local=JSON.stringify(D),st=load(),last=st.uid===user.uid?st.data:null;
+  let use='phone';
+  if(cloud&&cloud!==local){if(last!==null&&local===last)use='cloud';else if(last===null||cloud!==last)use=await ask()}
+  if(!use){say('Not synced yet.');return}
+  const data=use==='cloud'?cloud:JSON.stringify(D);
+  if(use==='phone'&&data!==cloud)await F.setDoc(ref,{data,at:Date.now()});
+  localStorage.setItem('mylifts-sync',JSON.stringify({uid:user.uid,data}));
+  if(use==='cloud'){D=JSON.parse(data);part='Push';save();draw()}
+  say('Saved online ✓');
+ }catch(e){say('Not synced. It will try again when online.')}finally{busy=false}
+}
+const later=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(user&&JSON.stringify(D)!==load().data)sync()},3000)};
+addEventListener('mylifts-saved',later);addEventListener('online',()=>auth?sync():start());
+async function start(){
+ try{const [app,a,f]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore-lite.js')]);
+  A=a;F=f;const x=app.initializeApp(config);auth=a.getAuth(x);db=f.getFirestore(x);
+  a.onAuthStateChanged(auth,u=>{user=u;status='';acct();sync()})}catch(e){}
+}
+start();
+</script>
+</body></html>
