@@ -29,7 +29,16 @@ dialog{width:min(320px,90vw);border:2px solid #dc2626;border-radius:16px;padding
 .c.x{display:flex;align-items:center;gap:6px;padding:10px}.x .ck{appearance:none;width:26px;height:26px;margin:0 4px 0 0;flex:none;border:2px solid var(--dim);border-radius:50%}.x .ck:checked{background:var(--ok);border-color:var(--ok)}.x .ck:checked::after{content:'✓';display:block;color:#fff;text-align:center;font:700 15px/22px system-ui}
 .nm{flex:1;min-width:0;line-height:1.25}.nm b{display:block;font-size:14px}.nm small{font-size:11px}.x label{flex:none;width:44px;text-align:center;font-size:11px;color:var(--dim)}.x label input{display:block;width:100%;text-align:center;font:600 16px system-ui,sans-serif;border:0;border-radius:8px;padding:4px 0;background:var(--bg);color:var(--ink);appearance:textfield;-moz-appearance:textfield}.x input::-webkit-inner-spin-button{display:none}.x>button{min-height:40px;width:42px;padding:0;flex:none}
 .t [data-a=minus]{margin-top:16px;min-height:40px;background:none;border:1px solid var(--line);color:var(--dim)}
-</style></head><body><header id="h"></header><main id="m"></main><nav></nav><dialog id="warn"><form method="dialog"><h2>⚠️ Warning</h2><p></p><button value="no" autofocus>Cancel</button><button value="yes" class="red">Yes, delete</button></form></dialog>
+.t div.hit{display:block;padding:4px}.t .one{margin-top:6px;font-size:18px}.t .one:disabled{background:var(--ok);color:#fff}
+dialog .all{border:2px solid #dc2626;background:none;color:#dc2626}
+h1{font-size:26px}.c,.t{border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.seg{display:flex;margin:0 0 12px;scrollbar-width:none}.seg button{padding:9px 10px;min-height:40px}.seg .on{background:var(--acc)}
+#m>.w{background:var(--card);border:1px solid var(--line);border-radius:12px}#m>.w[data-a=save]{background:var(--acc);border:0;color:#fff;margin:4px 0 16px}#m>[data-a=deltype]{color:#dc2626}
+#m>input.add.w{margin-top:4px;background:var(--card)}#m>[data-a=add]{margin:8px 0 16px}
+.g{align-items:stretch}.t .hit{min-height:110px;font-weight:600;font-size:14px}.t .num{font-size:28px}
+.c>div+div{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.c.x>div+div,.c>.top+div{border:0;margin:0;padding:0}
+.t .hit{min-height:88px}.t .lines{min-height:34px}.t [data-a=minus]{margin-top:10px}
+</style></head><body><header id="h"></header><main id="m"></main><nav></nav><dialog id="warn"><form method="dialog"><h2>⚠️ Warning</h2><p></p><button value="no" autofocus>Cancel</button><button value="yes" class="red">Yes, delete</button><button value="all" class="all" hidden>Delete all lines</button></form></dialog>
 <script>
 const $=q=>document.querySelector(q),m=$('#m'),KEY='mylifts3';
 const item=(n,k='',r='',s='')=>({id:Date.now()+Math.random(),n,k,r,s,prev:'',done:''});
@@ -44,6 +53,7 @@ if(!D){D={Push:list('Push-up,Decline push-up,DB shoulder press,DB lateral raise,
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('Could not save. Check your phone storage.')}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const today=()=>new Date().toLocaleDateString('en-CA');
+const wait={};
 let edit=false,open='',part='Push';
 D.tally=D.tally||{};D.tlog=D.tlog||[];D.types=D.types||['Push','Pull','Legs'];
 const when=t=>new Date(t).toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
@@ -55,18 +65,18 @@ const field=(x,f,t)=>`<div class="r"><span>${t}</span><button data-a="step" data
 const sum=x=>[x.k!==''&&x.k+' kg',x.r!==''&&x.r+' reps',x.s!==''&&x.s+' sets'].filter(Boolean).join(', ');
 const keep=x=>{if(x.done===today())(D.log[x.done]=D.log[x.done]||{})[x.id]={n:x.n,k:x.k,r:x.r,s:x.s,d:part}};
 function setVal(x,f,v){if(f==='k'&&x.kd!==today()&&x.k!==''&&String(x.k)!==v){x.prev=x.k;x.kd=today()}x[f]=v;keep(x);save()}
-const ICON={Workout:'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12',Tally:'M5 4v16M10 4v16M15 4v16M2 17L19 7',History:'M12 7v5l3 2M3 12a9 9 0 109-9 9 9 0 00-7 3M4 3v4h4',More:'M5 12h.01M12 12h.01M19 12h.01'};
+const ICON={Workout:'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12',Tally:'M5 4v16M10 4v16M15 4v16M2 17L19 7',History:'M12 7v5l3 2M3 12a9 9 0 109-9 9 9 0 00-7 3M4 3v4h4',More:'M12 3v12M7 10l5 5 5-5M4 20h16'};
 function draw(){
  $('nav').innerHTML=Object.keys(ICON).map(d=>`<button data-day="${d}" class="${d===day?'on':''}"><svg viewBox="0 0 24 24"><path d="${ICON[d]}"/></svg>${d==='More'?'Backup':d}</button>`).join('');
  const L=day==='Workout'?D[part]:null,done=L?L.filter(x=>x.done===today()).length:0;
- $('#h').innerHTML=`<div class="hd"><h1>${L?esc(part)+(day==='Tally'?' tally':' day'):day==='More'?'Backup':day}</h1>${L?`<button data-a="edit" aria-label="Edit list">${edit?'✓ Done':'⚙️'}</button>`:''}</div><div class="${L?'pc':''}"><small>${L?done+' of '+L.length+' done today':new Date().toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</small>`+(L?`<div class="bar"><i style="width:${L.length?done*100/L.length:0}%"></i></div>`:'')+'</div>';
- if(day==='Tally'){m.innerHTML=types()+'<div class="g">'+D[part].map(x=>{const n=D.tally[x.id]||0;return `<div class="t" data-id="${esc(x.id)}"><button class="hit" data-a="plus"><b class="num">${n}</b><span class="lines">${marks(n)}</span>${esc(x.n)}</button><button data-a="minus">Undo</button></div>`}).join('')+`</div><button class="w" data-a="save">✓ Save as done</button><input class="add w" id="new" placeholder="New workout name"><button class="w" data-a="add">+ Add workout</button><button class="w" data-a="clear">Clear lines</button>`+dropType();return}
+ $('#h').innerHTML=`<div class="hd"><h1>${L?esc(part)+(day==='Tally'?' tally':' day'):day==='More'?'Backup':day}</h1>${L?`<button data-a="edit" aria-label="Edit list">${edit?'✓ Done':'✎ Edit'}</button>`:''}</div><div class="${L?'pc':''}"><small>${L?done+' of '+L.length+' done today':new Date().toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</small>`+(L?`<div class="bar"><i style="width:${L.length?done*100/L.length:0}%"></i></div>`:'')+'</div>';
+ if(day==='Tally'){m.innerHTML=types()+'<div class="g">'+D[part].map(x=>{const n=D.tally[x.id]||0;return `<div class="t" data-id="${esc(x.id)}"><div class="hit"><b class="num">${n}</b><span class="lines">${marks(n)}</span>${esc(x.n)}</div><button class="p one" data-a="plus" ${wait[x.id]?'disabled':''}>${wait[x.id]?'Added ✓':'+1'}</button><button data-a="minus">Undo</button></div>`}).join('')+`</div><button class="w" data-a="save">✓ Save as done</button><input class="add w" id="new" placeholder="New workout name"><button class="w" data-a="add">+ Add workout</button><button class="w" data-a="clear">Clear lines</button>`+dropType();return}
  if(day==='History'){const all=[...Object.keys(D.log).filter(k=>Object.keys(D.log[k]).length).map(k=>({t:+new Date(k+'T00:00'),h:`<div class="c"><b>${when(k+'T00:00')}</b>${Object.values(D.log[k]).map(x=>`<div>${esc(x.n)}<br><small>${esc(sum(x))}</small></div>`).join('')}</div>`})),
  ...D.tlog.map(r=>({t:+r.t,h:`<div class="c done" data-t="${+r.t}"><b>${when(+r.t)}</b><br><small>Tally: ${esc(r.part)}</small>${r.items.map(x=>`<div>${esc(x.n)}: <b>${+x.c}</b></div>`).join('')}<button class="w" data-a="delrec">Delete</button></div>`}))];
  m.innerHTML=all.sort((a,b)=>b.t-a.t).map(x=>x.h).join('')||'<div class="c">No history yet.</div>';return}
  if(day==='More'){m.innerHTML='<div class="c"><b>Keep your progress safe</b><br><small>Save a backup often and copy it to Google Drive.<br><b>Last backup: '+(D.backup?when(+D.backup):'never')+'</b></small><button class="w p" data-a="exp">Save backup</button><label class="btn w">Restore backup<input id="imp" type="file" accept=".json,application/json" hidden></label></div>';return}
  m.innerHTML=types()+L.map(x=>`<div class="c x ${x.done===today()?'done':''}" data-id="${esc(x.id)}"><input type="checkbox" class="ck" data-a="done" aria-label="Done today" ${x.done===today()?'checked':''}><div class="nm"><b>${esc(x.n)}</b>${x.prev!==''?`<small>Before: ${esc(x.prev)} kg</small>`:''}</div>${edit?'<button data-a="up" aria-label="Move up">↑</button><button data-a="del" aria-label="Delete">🗑</button>':[['k','kg'],['r','reps'],['s','sets']].map(([f,t])=>`<label><input type="number" min="0" inputmode="decimal" data-f="${f}" value="${esc(x[f])}" placeholder="–">${t}</label>`).join('')}</div>`).join('')+
- `<div class="c"><input class="add" id="new" placeholder="New workout name"><button class="w p" data-a="add">+ Add workout</button></div><button class="w" data-a="reset">Start new session</button>`+dropType()}
+ `<div class="c"><input class="add" id="new" placeholder="New workout name"><button class="w p" data-a="add">+ Add workout</button></div><button class="w" data-a="reset">Clear checkmarks</button>`+dropType()}
 $('#h').onclick=e=>{if(e.target.closest('[data-a=edit]')){edit=!edit;draw()}};
 $('nav').onclick=e=>{const b=e.target.closest('[data-day]');if(b){day=b.dataset.day;edit=false;open='';draw();scrollTo(0,0)}};
 const find=e=>D[part].find(x=>String(x.id)===e.target.closest('[data-id]').dataset.id);
@@ -76,7 +86,7 @@ m.onchange=async e=>{if(e.target.id!=='imp'||!e.target.files[0])return;
   if(confirm('Replace your current list with this backup?')){D=n;D.tally=D.tally||{};part='Push';save()}}catch(err){alert('That file is not a backup from this list app.')}draw()};
 m.onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
  if(['del','deltype','clear','delrec','minus'].includes(a)&&!t.ok){if(a==='minus'&&!D.tally[find(e).id])return;const w=$('#warn'),name=a==='del'?find(e).n:a==='deltype'?part+' and all its workouts':a==='clear'?'all '+part+' tally lines':'this history record';
-  w.querySelector('p').textContent=a==='minus'?'Remove 1 line from '+find(e).n+'?':'Delete '+name+'? You cannot undo this.';w.querySelector('.red').textContent=a==='minus'?'Yes, remove 1 line':'Yes, delete';w.returnValue='';w.onclose=()=>{if(w.returnValue==='yes'){t.ok=1;t.click()}};w.showModal();return}
+  w.querySelector('p').textContent=a==='minus'?'Remove lines from '+find(e).n+'? It has '+D.tally[find(e).id]+'.':'Delete '+name+'? You cannot undo this.';w.querySelector('.red').textContent=a==='minus'?'Remove 1 line':'Yes, delete';w.returnValue='';w.querySelector('.all').hidden=a!=='minus';w.onclose=()=>{if(w.returnValue==='yes'){t.ok=1;t.click()}else if(w.returnValue==='all'){delete D.tally[find(e).id];save();draw()}};w.showModal();return}
  if(a==='edit')edit=!edit;
  if(a==='done'){const x=find(e);x.done=t.checked?today():'';if(t.checked)keep(x);else if(D.log[today()])delete D.log[today()][x.id]}
  if(a==='part'){part=t.dataset.p;open=''}
@@ -84,7 +94,7 @@ m.onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.datase
  if(a==='deltype'){D[part].forEach(x=>delete D.tally[x.id]);delete D[part];D.types=D.types.filter(d=>d!==part);part='Push'}
  if(a==='save'){const items=D[part].filter(x=>D.tally[x.id]>0).map(x=>({n:x.n,c:D.tally[x.id]}));if(!items.length)return alert('Add at least one line first.');D.tlog.push({t:Date.now(),part,items});D[part].forEach(x=>delete D.tally[x.id]);alert('Saved to History.')}
  if(a==='delrec'){const at=+t.closest('[data-t]').dataset.t;D.tlog=D.tlog.filter(r=>+r.t!==at)}
- if(a==='plus'||a==='minus'){const id=find(e).id;D.tally[id]=Math.max(0,(D.tally[id]||0)+(a==='plus'?1:-1));if(navigator.vibrate)navigator.vibrate(30)}
+ if(a==='plus'||a==='minus'){const id=find(e).id;if(a==='plus'){if(wait[id])return;wait[id]=1;setTimeout(()=>{delete wait[id];if(day==='Tally')draw()},1000)}D.tally[id]=Math.max(0,(D.tally[id]||0)+(a==='plus'?1:-1));if(navigator.vibrate)navigator.vibrate(30)}
  if(a==='clear'){D[part].forEach(x=>delete D.tally[x.id])}
  if(a==='open'){const id=String(find(e).id);open=open===id?'':id}
  if(a==='step'){const x=find(e),f=t.dataset.f;setVal(x,f,String(Math.max(0,(+x[f]||0)+t.dataset.n*(f==='k'?2.5:1))))}
