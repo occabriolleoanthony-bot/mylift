@@ -1,3 +1,8 @@
-const C='mylifts-v1',F=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F))));
-self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&!e.request.url.includes('googleapis.com'))e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
+const C='mylifts-v2',F=['./','index.html'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{const u=e.request.url;
+ if(e.request.method!=='GET'||!(u.startsWith(self.location.origin)||u.startsWith('https://www.gstatic.com/firebasejs/')))return;
+ const net=caches.open(C).then(c=>fetch(e.request).then(r=>{if(r.ok)c.put(e.request,r.clone());return r}));
+ e.waitUntil(net.catch(()=>{}));
+ e.respondWith(caches.open(C).then(c=>c.match(e.request,{ignoreSearch:true})).then(hit=>hit||net))});
